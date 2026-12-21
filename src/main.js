@@ -15,6 +15,7 @@ import {
 } from './letters.js';
 import { createComicSequence } from './comic.js';
 import { createMonitorSequence } from './monitor.js';
+import { createScrollArtifacts } from './artifacts.js';
 
 // Master Timeline (seconds)
 const T_COMIC_END = 10.6;        // Comic opening panels (dark red -> gold -> eyes)
@@ -433,6 +434,10 @@ function buildMainStage(assets) {
   shadowMesh.visible = false;
   scene.add(shadowMesh);
 
+  // 7) Scroll-linked 3D heroic energy & metallic emblems that pop in & vanish per chapter
+  const artifacts = createScrollArtifacts();
+  scene.add(artifacts.group);
+
   // ONE smooth cubic spline for the ENTIRE camera flight (corridor -> rising reveal -> wide title hold)
   const flightPosCurve = new THREE.CatmullRomCurve3(
     [
@@ -513,6 +518,7 @@ function buildMainStage(assets) {
     walkMat,
     shadowMesh,
     shadowMat,
+    artifacts,
     flightPosCurve,
     flightLookCurve,
     updateWallCrossfades,
@@ -824,6 +830,22 @@ function updateStage(t, clockT) {
   } else {
     stage.walkMesh.visible = false;
     stage.shadowMesh.visible = false;
+  }
+
+  // Drive 3D scroll-linked heroic emblems (pop in, spin, vanish per chapter!)
+  const scrollIndex = window.scrollY / Math.max(window.innerHeight, 1);
+  if (introFinished && scrollIndex > 0.08) {
+    stage.artifacts.update(scrollIndex, clockT);
+    // Gently fade Caleb/plaque back slightly as you scroll into chapters so emblems & cards shine
+    const heroFade = Math.max(0.18, 1.0 - scrollIndex * 0.85);
+    stage.walkMat.uniforms.uOpacity.value = heroFade;
+    stage.shadowMat.uniforms.uOpacity.value = 0.32 * heroFade;
+    stage.jobObj.mesh.material.opacity = heroFade;
+  } else {
+    stage.artifacts.update(-10, clockT);
+    if (introFinished) {
+      stage.jobObj.mesh.material.opacity = 1.0;
+    }
   }
 
   // Widescreen letterbox bars slide away cleanly when the title lands

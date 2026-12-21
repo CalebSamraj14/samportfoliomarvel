@@ -423,7 +423,7 @@ export function buildJobTitlePlaque(metalMaterial, brushedMap) {
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
 
-  // Subtle horizontal metallic framing rules (Avengers title card aesthetic)
+  // Subtle horizontal metallic framing rules + full name billing
   const ruleGrad = ctx.createLinearGradient(28, 0, 1520, 0);
   ruleGrad.addColorStop(0.0, '#ffcb57');
   ruleGrad.addColorStop(0.35, '#ffffff');
@@ -432,25 +432,30 @@ export function buildJobTitlePlaque(metalMaterial, brushedMap) {
   ctx.fillStyle = ruleGrad;
   ctx.fillRect(30, 32, 1340, 4);
 
-  // Main headline: commanding heroic wide-tracked beveled chrome capitals
-  ctx.font = '800 108px "Cinzel", "Orbitron", Georgia, serif';
+  // Full name eyebrow above main title
+  ctx.font = '700 38px "Orbitron", "Space Grotesk", sans-serif';
+  ctx.fillStyle = '#ffcf6b';
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
+  ctx.fillText('CALEB SAMRAJ', 32, -8 < 0 ? 44 : 0);
+
+  // Main headline: commanding heroic wide-tracked beveled chrome capitals
+  ctx.font = '800 104px "Cinzel", "Orbitron", Georgia, serif';
 
   // Deep dramatic cinema extrusion shadow
   for (let i = 10; i >= 1; i--) {
     ctx.fillStyle = `rgba(14, 2, 4, ${0.42 + (10 - i) * 0.04})`;
-    ctx.fillText('SOFTWARE DEVELOPER', 28 + i * 1.4, 62 + i * 2.1);
+    ctx.fillText('SOFTWARE DEVELOPER', 28 + i * 1.4, 96 + i * 2.1);
   }
 
   // Sharp beveled metallic dark outline
   ctx.lineWidth = 8;
   ctx.strokeStyle = '#180406';
   ctx.lineJoin = 'miter';
-  ctx.strokeText('SOFTWARE DEVELOPER', 28, 62);
+  ctx.strokeText('SOFTWARE DEVELOPER', 28, 96);
 
   // Bright multi-band brushed chrome/platinum reflection gradient
-  const chrome = ctx.createLinearGradient(0, 62, 0, 178);
+  const chrome = ctx.createLinearGradient(0, 96, 0, 212);
   chrome.addColorStop(0.0, '#ffffff');
   chrome.addColorStop(0.28, '#f0f4f9');
   chrome.addColorStop(0.49, '#8c96a5');
@@ -458,27 +463,27 @@ export function buildJobTitlePlaque(metalMaterial, brushedMap) {
   chrome.addColorStop(0.80, '#f4f7fb');
   chrome.addColorStop(1.0, '#a8b1be');
   ctx.fillStyle = chrome;
-  ctx.fillText('SOFTWARE DEVELOPER', 28, 62);
+  ctx.fillText('SOFTWARE DEVELOPER', 28, 96);
 
   // Crisp luminous platinum top edge highlight
   ctx.lineWidth = 2.5;
   ctx.strokeStyle = 'rgba(255, 246, 224, 0.85)';
-  ctx.strokeText('SOFTWARE DEVELOPER', 27, 60);
+  ctx.strokeText('SOFTWARE DEVELOPER', 27, 94);
 
   // Bottom metallic rule framing the headline
   ctx.fillStyle = ruleGrad;
-  ctx.fillRect(30, 198, 1340, 4);
+  ctx.fillRect(30, 226, 1340, 4);
 
   // Wide-tracked futuristic subtitles
   ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
   ctx.shadowBlur = 14;
   ctx.shadowOffsetY = 5;
-  ctx.font = '700 42px "Orbitron", "Space Grotesk", sans-serif';
+  ctx.font = '700 40px "Orbitron", "Space Grotesk", sans-serif';
   ctx.fillStyle = '#f8f9fc';
-  ctx.fillText('PYTHON & AI-INTEGRATED APPLICATIONS', 32, 232);
-  ctx.font = '600 38px "Orbitron", "Space Grotesk", sans-serif';
+  ctx.fillText('PYTHON & AI-INTEGRATED APPLICATIONS', 32, 258);
+  ctx.font = '600 36px "Orbitron", "Space Grotesk", sans-serif';
   ctx.fillStyle = '#ffcf6b';
-  ctx.fillText('DATA ANALYTICS & AUTOMATION', 32, 294);
+  ctx.fillText('DATA ANALYTICS & AUTOMATION', 32, 318);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
