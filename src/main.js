@@ -699,6 +699,10 @@ window.addEventListener('resize', () => {
  */
 function updateStage(t, clockT) {
   const aspect = getAspect();
+  const isPortrait = aspect < 0.98;
+  // Auto-adapt vertical FOV on narrow portrait viewports so 3D title & hero stay framed
+  const baseFov = isPortrait ? Math.min(66, 44 + (0.98 - aspect) * 34) : 44;
+  stage.camera.fov = baseFov;
   stage.camera.aspect = aspect;
   stage.camera.updateProjectionMatrix();
 
@@ -723,6 +727,11 @@ function updateStage(t, clockT) {
   // Camera position & look strictly driven by the single CatmullRomCurve3 spline
   const camPos = stage.flightPosCurve.getPointAt(Math.min(0.9999, flightU));
   const camLook = stage.flightLookCurve.getPointAt(Math.min(0.9999, flightU));
+  if (isPortrait) {
+    // Gently pull camera back along Z as it exits so full horizontal lockup fits portrait mobile
+    const pull = smoothstep(0.42, 1.0, flightU);
+    camPos.z += pull * 6.8;
+  }
   stage.camera.position.copy(camPos);
   stage.camera.lookAt(camLook);
 
@@ -777,9 +786,11 @@ function updateStage(t, clockT) {
 
   // Name plate CALEB lifts off, shrinks, and becomes the logo in the top-left corner
   const startPlatePos = new THREE.Vector3(-4.35, 0.0, 0.0);
-  const logoPos = new THREE.Vector3(-8.4, 4.15, 2.2);
+  const logoPos = isPortrait
+    ? new THREE.Vector3(-1.35, 6.95, 2.0)
+    : new THREE.Vector3(-8.4, 4.15, 2.2);
   stage.plateGroup.position.lerpVectors(startPlatePos, logoPos, liftP);
-  const plateScale = 1.0 - liftP * 0.66;
+  const plateScale = isPortrait ? 1.0 - liftP * 0.62 : 1.0 - liftP * 0.66;
   stage.plateGroup.scale.setScalar(plateScale);
   stage.plateGroup.rotation.x = Math.sin(liftP * Math.PI) * -0.18;
 
@@ -791,11 +802,18 @@ function updateStage(t, clockT) {
     pivot.visible = u < 0.99;
   });
 
-  // Job title plaque swings open in the same brushed metal
+  // Job title plaque swings open in the same brushed metal (auto-centered & scaled on mobile)
   const jobStart = T_HOLD_END + 2.15;
   const jobU = easeOutCubic(Math.max(0, Math.min(1, (t - jobStart) / 0.95)));
   stage.jobObj.pivot.visible = jobU > 0.01;
   stage.jobObj.pivot.rotation.y = (1.0 - jobU) * Math.PI * 0.52;
+  if (isPortrait) {
+    stage.jobObj.pivot.scale.setScalar(0.56);
+    stage.jobObj.pivot.position.set(-3.4, 4.35, 0.65);
+  } else {
+    stage.jobObj.pivot.scale.setScalar(1.0);
+    stage.jobObj.pivot.position.set(-10.85, 0.85, 0.45);
+  }
 
   // Walk video placement & smooth path movement (zero judder!)
   if (t >= T_HOLD_END - 0.15) {
@@ -805,13 +823,17 @@ function updateStage(t, clockT) {
     const walkProgress = Math.max(0, Math.min(1, (t - T_HOLD_END) / (T_WALK_END - T_HOLD_END)));
     const easedWalk = easeOutCubic(walkProgress);
 
-    // Move Caleb cleanly in from the left past the title and stop on the right (seated smoothly with soft leg fade)
-    const xStart = -11.2;
-    const xEnd = 4.65;
+    // Move Caleb cleanly in from the left past the title and stop on the right (or centered on mobile!)
+    const xStart = isPortrait ? -7.8 : -11.2;
+    const xEnd = isPortrait ? 0.0 : 4.65;
     const wx = xStart + (xEnd - xStart) * easedWalk;
-    stage.walkMesh.position.set(wx, -1.55, 3.2);
+    const wy = isPortrait ? -0.9 : -1.55;
+    const wScale = isPortrait ? 0.92 : 1.0;
+    stage.walkMesh.scale.setScalar(wScale);
+    stage.shadowMesh.scale.setScalar(wScale);
+    stage.walkMesh.position.set(wx, wy, 3.2);
     // Soft shadow projected slightly offset on the red wall behind him
-    stage.shadowMesh.position.set(wx + 0.48, -1.68, 0.18);
+    stage.shadowMesh.position.set(wx + 0.48, wy - 0.13, 0.18);
 
     // Sync video playback cleanly with master timeline
     const targetVidT = Math.min(assets.walkPath.duration - 0.05, Math.max(0, t - T_HOLD_END));
@@ -835,14 +857,14 @@ function updateStage(t, clockT) {
   // Drive 3D scroll-linked heroic emblems (pop in, spin, vanish per chapter!)
   const scrollIndex = window.scrollY / Math.max(window.innerHeight, 1);
   if (introFinished && scrollIndex > 0.08) {
-    stage.artifacts.update(scrollIndex, clockT);
+    stage.artifacts.update(scrollIndex, clockT, isPortrait);
     // Gently fade Caleb/plaque back slightly as you scroll into chapters so emblems & cards shine
     const heroFade = Math.max(0.18, 1.0 - scrollIndex * 0.85);
     stage.walkMat.uniforms.uOpacity.value = heroFade;
     stage.shadowMat.uniforms.uOpacity.value = 0.32 * heroFade;
     stage.jobObj.mesh.material.opacity = heroFade;
   } else {
-    stage.artifacts.update(-10, clockT);
+    stage.artifacts.update(-10, clockT, isPortrait);
     if (introFinished) {
       stage.jobObj.mesh.material.opacity = 1.0;
     }

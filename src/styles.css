@@ -749,3 +749,153 @@ body.intro-active {
   color: rgba(255, 255, 255, 0.75);
   margin-bottom: 6px;
 }
+
+/* =========================================================================
+   Auto-Adaptive Responsive Layout — Tablet & Mobile Portrait/Landscape
+   ========================================================================= */
+@media (max-width: 1024px) {
+  .skills-grid,
+  .work-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .edu-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Use dynamic viewport height so mobile address bars never clip content */
+  #stage,
+  body.intro-active {
+    height: 100dvh;
+  }
+
+  .chapter {
+    min-height: 100dvh;
+    padding: 96px 20px 72px;
+  }
+
+  .chapter-hero {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 20px 10.5vh;
+    text-align: center;
+  }
+
+  /* Compact horizontally scrollable top nav strip on mobile */
+  #top-nav {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 4px 2px 6px;
+    gap: 6px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  #top-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-pill {
+    flex-shrink: 0;
+    padding: 7px 12px;
+    font-size: 11.5px;
+  }
+
+  #skip-btn {
+    top: 14px;
+    right: 14px;
+    padding: 8px 14px;
+    font-size: 11px;
+  }
+
+  #hero-ui {
+    max-width: 100%;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #hero-tagline {
+    font-size: 18px;
+    line-height: 1.4;
+    margin-bottom: 18px;
+  }
+
+  .hero-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    width: 100%;
+    padding: 13px 20px;
+  }
+
+  #scroll-cue {
+    bottom: 2.2vh;
+    font-size: 10px;
+  }
+
+  .chapter-head h2 {
+    font-size: clamp(26px, 7.2vw, 36px);
+  }
+
+  .summary-lead {
+    font-size: 16px;
+    line-height: 1.62;
+  }
+
+  .skills-grid,
+  .work-grid,
+  .contact-links {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 18px 16px;
+  }
+
+  .stat-val {
+    font-size: 24px;
+  }
+
+  .exp-card,
+  .work-card,
+  .skill-group {
+    padding: 20px;
+  }
+
+  .exp-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .copy-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #speed-hud {
+    display: none !important;
+  }
+}
+
+/* Hide keyboard-only Replay hint on touch / mobile devices */
+@media (max-width: 768px), (hover: none) {
+  #replay-hint {
+    display: none;
+  }
+}

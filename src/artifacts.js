@@ -110,7 +110,7 @@ export function createScrollArtifacts() {
    * Updates pop-in / spin / vanish for each chapter based on normalized scroll index.
    * scrollIndex: 0 = hero, 1 = about, 2 = skills, 3 = experience, 4 = projects, 5 = education, 6 = contact
    */
-  function update(scrollIndex, clockT) {
+  function update(scrollIndex, clockT, isPortrait = false) {
     items.forEach((g, idx) => {
       const targetIdx = idx + 1;
       const dist = Math.abs(scrollIndex - targetIdx);
@@ -122,9 +122,21 @@ export function createScrollArtifacts() {
       // Sharp heroic pop-in & vanish curve (bold & vividly visible!)
       const life = Math.max(0, 1 - dist / 0.95);
       const pop = life * life * (3 - 2 * life);
-      const springScale = 0.42 + pop * 1.15;
+      const baseScale = isPortrait ? 0.62 : 1.0;
+      const springScale = (0.42 + pop * 1.15) * baseScale;
       g.scale.setScalar(springScale);
-      setGroupOpacity(g, pop * 0.92);
+      setGroupOpacity(g, pop * (isPortrait ? 0.72 : 0.92));
+
+      // Keep emblems centered on portrait mobile so they never clip off-screen
+      if (isPortrait) {
+        g.position.x = 0.0;
+        g.position.y = 0.4;
+      } else {
+        const defaultX = [6.2, -6.4, 6.4, -6.3, 6.3, 0.0][idx];
+        const defaultY = [0.2, 0.3, 0.1, 0.0, 0.2, 0.0][idx];
+        g.position.x = defaultX;
+        g.position.y = defaultY;
+      }
 
       // Unique continuous cinematic rotation
       g.rotation.y = clockT * (0.45 + idx * 0.08) + (scrollIndex - targetIdx) * 1.4;
