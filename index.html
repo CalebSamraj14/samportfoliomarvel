@@ -7,333 +7,368 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Bangers&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bangers&family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
+    <!-- Fixed full-viewport 3D intro & atmospheric background stage -->
     <div id="stage">
       <canvas id="gl-canvas"></canvas>
-
       <!-- Widescreen cinematic letterbox bars -->
       <div id="bar-top" class="letterbox-bar top"></div>
       <div id="bar-bottom" class="letterbox-bar bottom"></div>
+    </div>
 
-      <!-- Loading curtain (only visible during pre-warm compile) -->
-      <div id="loader">
-        <div class="loader-inner">
-          <div class="loader-label">PREPARING</div>
-          <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
-        </div>
-      </div>
-
-      <!-- Skip intro control -->
-      <button id="skip-btn" type="button" aria-label="Skip intro">Skip intro</button>
-
-      <!-- Top-right navigation pill bar (fades in after intro finishes) -->
-      <nav id="top-nav" aria-label="Portfolio sections">
-        <button type="button" class="nav-pill" data-open-tab="overview">About</button>
-        <button type="button" class="nav-pill" data-open-tab="skills">Skills</button>
-        <button type="button" class="nav-pill" data-open-tab="experience">Experience</button>
-        <button type="button" class="nav-pill" data-open-tab="projects">Projects</button>
-        <button type="button" class="nav-pill" data-open-tab="education">Education</button>
-        <button type="button" class="nav-pill nav-pill-accent" data-open-tab="contact">Contact</button>
-      </nav>
-
-      <!-- Final hero copy & actions (fade in when Caleb stops on the right) -->
-      <div id="hero-ui" aria-hidden="true">
-        <p id="hero-tagline">
-          Web apps, AI automation bots, and data analytics, built in Chennai.
-        </p>
-        <div class="hero-actions">
-          <button id="btn-work" type="button" class="btn-primary">Explore Work</button>
-          <button id="btn-contact" type="button" class="btn-secondary">Get in Touch</button>
-        </div>
-      </div>
-
-      <!-- Subtle replay hint (shown after intro finishes) -->
-      <div id="replay-hint">Press <kbd>R</kbd> to replay</div>
-
-      <!-- Optional camera speed diagnostic plot (toggle with V) -->
-      <div id="speed-hud" hidden>
-        <div class="speed-hud-title">Camera Spline Speed Profile (V to hide)</div>
-        <canvas id="speed-canvas" width="380" height="110"></canvas>
-      </div>
-
-      <!-- Full Cinematic Portfolio Dossier Modal -->
-      <div id="dossier-modal" class="modal" hidden role="dialog" aria-modal="true" aria-label="Caleb Samraj D Portfolio">
-        <div class="modal-backdrop"></div>
-        <div class="modal-panel">
-          <div class="modal-head">
-            <div>
-              <span class="modal-eyebrow">CALEB SAMRAJ D · CHENNAI, INDIA</span>
-              <h2 id="dossier-title">Portfolio Dossier</h2>
-            </div>
-            <button type="button" class="modal-close" data-close="dossier-modal" aria-label="Close">×</button>
-          </div>
-
-          <div class="dossier-tabs" role="tablist" aria-label="Resume sections">
-            <button type="button" class="tab-btn active" role="tab" data-tab="overview">About</button>
-            <button type="button" class="tab-btn" role="tab" data-tab="skills">Skills</button>
-            <button type="button" class="tab-btn" role="tab" data-tab="experience">Experience</button>
-            <button type="button" class="tab-btn" role="tab" data-tab="projects">Projects</button>
-            <button type="button" class="tab-btn" role="tab" data-tab="education">Education &amp; Certs</button>
-            <button type="button" class="tab-btn" role="tab" data-tab="contact">Contact</button>
-          </div>
-
-          <div class="dossier-body">
-            <!-- OVERVIEW / SUMMARY -->
-            <section class="tab-panel active" data-panel="overview">
-              <p class="summary-lead">
-                Final-year Electronics and Communication Engineering student with software development
-                internship experience at <strong>Larsen &amp; Toubro (L&amp;T)</strong>, building web applications,
-                AI-powered features, and automated workflows using <strong>Python, SQL, Supabase, and Power Platform</strong>.
-                Completed data analytics training in Python libraries, SQL, and Excel, and builds AI-driven automation bots.
-              </p>
-              <p class="summary-sub">
-                Seeking an entry-level <strong>Software Developer</strong>, <strong>Data Analyst</strong>, or
-                <strong>AI / Automation</strong> role.
-              </p>
-              <div class="stats-row">
-                <div class="stat-card">
-                  <span class="stat-val">L&amp;T '25</span>
-                  <span class="stat-lbl">Software Dev Intern</span>
-                </div>
-                <div class="stat-card">
-                  <span class="stat-val">3</span>
-                  <span class="stat-lbl">Featured Projects</span>
-                </div>
-                <div class="stat-card">
-                  <span class="stat-val">7.45</span>
-                  <span class="stat-lbl">B.E. ECE CGPA / 10</span>
-                </div>
-                <div class="stat-card">
-                  <span class="stat-val">3</span>
-                  <span class="stat-lbl">Certifications</span>
-                </div>
-              </div>
-              <div class="quick-links-bar">
-                <a class="chip-link" href="https://github.com/CalebSamraj14" target="_blank" rel="noreferrer">GitHub ↗</a>
-                <a class="chip-link" href="https://www.linkedin.com/in/caleb-samraj-d" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-                <a class="chip-link" href="mailto:calebsamraj0@gmail.com">calebsamraj0@gmail.com</a>
-              </div>
-            </section>
-
-            <!-- TECHNICAL SKILLS -->
-            <section class="tab-panel" data-panel="skills">
-              <div class="skills-grid">
-                <article class="skill-group">
-                  <span class="skill-eyebrow">01 · Core Code</span>
-                  <h3>Programming Languages</h3>
-                  <div class="chip-list">
-                    <span class="chip">Python</span>
-                    <span class="chip">C</span>
-                    <span class="chip">JavaScript</span>
-                    <span class="chip">SQL</span>
-                    <span class="chip">HTML5</span>
-                    <span class="chip">CSS</span>
-                  </div>
-                </article>
-                <article class="skill-group">
-                  <span class="skill-eyebrow">02 · Insights</span>
-                  <h3>Data Analytics</h3>
-                  <div class="chip-list">
-                    <span class="chip">Pandas</span>
-                    <span class="chip">NumPy</span>
-                    <span class="chip">Matplotlib</span>
-                    <span class="chip">SQL</span>
-                    <span class="chip">Microsoft Excel</span>
-                    <span class="chip">Data Cleaning</span>
-                    <span class="chip">Data Visualization</span>
-                  </div>
-                </article>
-                <article class="skill-group">
-                  <span class="skill-eyebrow">03 · Intelligent Workflows</span>
-                  <h3>AI &amp; Automation</h3>
-                  <div class="chip-list">
-                    <span class="chip">AI API Integration</span>
-                    <span class="chip">AI Automation Bots</span>
-                    <span class="chip">Prompt Engineering</span>
-                    <span class="chip">Generative AI</span>
-                    <span class="chip">Power Apps</span>
-                    <span class="chip">Power Automate</span>
-                  </div>
-                </article>
-                <article class="skill-group">
-                  <span class="skill-eyebrow">04 · Data &amp; APIs</span>
-                  <h3>Database &amp; Backend</h3>
-                  <div class="chip-list">
-                    <span class="chip">Supabase</span>
-                    <span class="chip">SQL</span>
-                    <span class="chip">REST APIs</span>
-                    <span class="chip">Authentication</span>
-                    <span class="chip">CRUD</span>
-                  </div>
-                </article>
-                <article class="skill-group">
-                  <span class="skill-eyebrow">05 · Hardware</span>
-                  <h3>Embedded Systems &amp; IoT</h3>
-                  <div class="chip-list">
-                    <span class="chip">Arduino</span>
-                    <span class="chip">Embedded C</span>
-                    <span class="chip">Sensor Interfacing</span>
-                    <span class="chip">Verilog/VHDL</span>
-                  </div>
-                </article>
-                <article class="skill-group">
-                  <span class="skill-eyebrow">06 · Ecosystem</span>
-                  <h3>Tools &amp; Networking</h3>
-                  <div class="chip-list">
-                    <span class="chip">Git</span>
-                    <span class="chip">GitHub</span>
-                    <span class="chip">Linux</span>
-                    <span class="chip">Windows</span>
-                    <span class="chip">Networking Fundamentals</span>
-                  </div>
-                </article>
-              </div>
-            </section>
-
-            <!-- INTERNSHIP EXPERIENCE -->
-            <section class="tab-panel" data-panel="experience">
-              <article class="exp-card">
-                <div class="exp-header">
-                  <div>
-                    <span class="exp-badge">INTERNSHIP · 2025</span>
-                    <h3>Software Developer Intern</h3>
-                    <p class="exp-org">Larsen &amp; Toubro (L&amp;T)</p>
-                  </div>
-                  <span class="exp-year">2025</span>
-                </div>
-                <ul class="bullet-list">
-                  <li>Developed web application features with <strong>HTML, CSS, and JavaScript</strong>, backed by <strong>Python</strong> services.</li>
-                  <li>Integrated <strong>Supabase</strong> to implement user authentication and CRUD operations on SQL databases.</li>
-                  <li>Built <strong>AI-powered application features</strong> in Python using AI APIs to add intelligent functionality.</li>
-                  <li>Built business applications in <strong>Microsoft Power Apps</strong> and automated workflows with <strong>Power Automate</strong>, including dashboards, reports, and search/filter features.</li>
-                  <li>Debugged and tested application features while collaborating with mentors and team members across the SDLC.</li>
-                </ul>
-              </article>
-            </section>
-
-            <!-- PROJECTS -->
-            <section class="tab-panel" data-panel="projects">
-              <div class="work-grid">
-                <article class="work-card">
-                  <span class="work-tag">Featured · AI &amp; Full-Stack</span>
-                  <h3>AI-Powered IT Incident Management System</h3>
-                  <p class="tech-line">Python · Power Apps · SQL · Supabase · JavaScript</p>
-                  <ul class="bullet-list compact">
-                    <li>Built an end-to-end IT incident tracking system with a dashboard for logging, monitoring, and managing incidents, including authentication, search, and filtering.</li>
-                    <li>Automated incident status updates and integrated AI to assist with incident classification and monitoring.</li>
-                  </ul>
-                </article>
-
-                <article class="work-card">
-                  <span class="work-tag">Mini Project · IoT</span>
-                  <h3>IoT-Based Weather Monitoring System</h3>
-                  <p class="tech-line">Arduino · Embedded C · Temp &amp; Humidity Sensors · Mobile &amp; Web App</p>
-                  <ul class="bullet-list compact">
-                    <li>Designed a real-time weather monitoring system using an Arduino with temperature and humidity sensors, programmed in embedded C.</li>
-                    <li>Developed a mobile and web companion app displaying live sensor readings through real-time data transmission from the hardware.</li>
-                  </ul>
-                </article>
-
-                <article class="work-card">
-                  <span class="work-tag">Final Year Project · VLSI</span>
-                  <h3>LFSR-Based Pseudo-Random Sequence Generator</h3>
-                  <p class="tech-line">Verilog/VHDL · Digital Logic Design · FPGA/Simulation Tools</p>
-                  <ul class="bullet-list compact">
-                    <li>Designed and simulated a Linear Feedback Shift Register to generate pseudo-random binary sequences, verified through simulation.</li>
-                    <li>Analyzed feedback polynomial selection to optimize sequence periodicity.</li>
-                  </ul>
-                </article>
-              </div>
-            </section>
-
-            <!-- EDUCATION & CERTIFICATIONS -->
-            <section class="tab-panel" data-panel="education">
-              <div class="edu-split">
-                <div>
-                  <h3 class="section-subhead">Education</h3>
-                  <div class="edu-list">
-                    <article class="edu-card">
-                      <span class="edu-meta">Expected Graduation: 2026 · CGPA: 7.45 / 10</span>
-                      <h4>Bachelor of Engineering (B.E.), Electronics &amp; Communication Engineering</h4>
-                      <p>Saveetha Engineering College, Tamil Nadu</p>
-                    </article>
-                    <article class="edu-card">
-                      <span class="edu-meta">2022 · 80%</span>
-                      <h4>Higher Secondary (HSC), Computer Science</h4>
-                      <p>Bharathidhasanar Matriculation Hr. Sec. School</p>
-                    </article>
-                    <article class="edu-card">
-                      <span class="edu-meta">2021 · 98%</span>
-                      <h4>Secondary School (SSLC)</h4>
-                      <p>Bharathidhasanar Matriculation Hr. Sec. School</p>
-                    </article>
-                  </div>
-                </div>
-                <div>
-                  <h3 class="section-subhead">Certifications</h3>
-                  <div class="cert-list">
-                    <article class="cert-card">
-                      <span class="cert-dot"></span>
-                      <div>
-                        <h4>NPTEL Certification</h4>
-                        <p>Internet of Things (IoT)</p>
-                      </div>
-                    </article>
-                    <article class="cert-card">
-                      <span class="cert-dot"></span>
-                      <div>
-                        <h4>NPTEL Certification</h4>
-                        <p>Cloud Computing</p>
-                      </div>
-                    </article>
-                    <article class="cert-card">
-                      <span class="cert-dot gold"></span>
-                      <div>
-                        <h4>Data Analytics with Data Science</h4>
-                        <p>TechVedhu Academy (in progress; Python, SQL, Excel modules completed)</p>
-                      </div>
-                    </article>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <!-- CONTACT -->
-            <section class="tab-panel" data-panel="contact">
-              <p class="contact-lead">
-                Software Developer | Python &amp; AI-Integrated Applications | Data Analytics &amp; Automation — based in <strong>Chennai, India</strong>.
-              </p>
-              <div class="contact-links">
-                <a class="contact-row" href="mailto:calebsamraj0@gmail.com">
-                  <span>Email</span>
-                  <strong>calebsamraj0@gmail.com</strong>
-                </a>
-                <a class="contact-row" href="tel:+916380193738">
-                  <span>Phone</span>
-                  <strong>+91 63801 93738</strong>
-                </a>
-                <a class="contact-row" href="https://github.com/CalebSamraj14" target="_blank" rel="noreferrer">
-                  <span>GitHub</span>
-                  <strong>github.com/CalebSamraj14 ↗</strong>
-                </a>
-                <a class="contact-row" href="https://www.linkedin.com/in/caleb-samraj-d" target="_blank" rel="noreferrer">
-                  <span>LinkedIn</span>
-                  <strong>linkedin.com/in/caleb-samraj-d ↗</strong>
-                </a>
-              </div>
-              <div class="copy-bar">
-                <button id="copy-email-btn" type="button" class="btn-secondary">Copy Email Address</button>
-                <span id="copy-status" role="status"></span>
-              </div>
-            </section>
-          </div>
-        </div>
+    <!-- Loading curtain (only visible during pre-warm compile) -->
+    <div id="loader">
+      <div class="loader-inner">
+        <div class="loader-label">PREPARING</div>
+        <div class="loader-track"><div id="loader-fill" class="loader-fill"></div></div>
       </div>
     </div>
+
+    <!-- Skip intro control -->
+    <button id="skip-btn" type="button" aria-label="Skip intro">Skip intro</button>
+
+    <!-- Fixed top-right navigation pill bar (fades in after intro finishes) -->
+    <nav id="top-nav" aria-label="Portfolio sections">
+      <a class="nav-pill" href="#about">About</a>
+      <a class="nav-pill" href="#skills">Skills</a>
+      <a class="nav-pill" href="#experience">Experience</a>
+      <a class="nav-pill" href="#projects">Projects</a>
+      <a class="nav-pill" href="#education">Education</a>
+      <a class="nav-pill nav-pill-accent" href="#contact">Contact</a>
+    </nav>
+
+    <!-- Optional camera speed diagnostic plot (toggle with V) -->
+    <div id="speed-hud" hidden>
+      <div class="speed-hud-title">Camera Spline Speed Profile (V to hide)</div>
+      <canvas id="speed-canvas" width="380" height="110"></canvas>
+    </div>
+
+    <!-- Scrollable Cinematic Chapters (unlocked once intro finishes) -->
+    <main id="scroll-world" class="locked">
+      <!-- CHAPTER 1: HERO -->
+      <section id="hero" class="chapter chapter-hero">
+        <div id="hero-ui" aria-hidden="true">
+          <p id="hero-tagline">
+            Web apps, AI automation bots, and data analytics, built in Chennai.
+          </p>
+          <div class="hero-actions">
+            <a href="#projects" class="btn-primary">Explore Work</a>
+            <a href="#contact" class="btn-secondary">Get in Touch</a>
+          </div>
+        </div>
+
+        <div id="replay-hint">Press <kbd>R</kbd> to replay</div>
+
+        <a id="scroll-cue" href="#about" aria-label="Scroll down to explore">
+          <span>Scroll to explore</span>
+          <i class="cue-arrow"></i>
+        </a>
+      </section>
+
+      <!-- CHAPTER 2: ABOUT / ORIGIN -->
+      <section id="about" class="chapter">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">01 · ORIGIN · CHENNAI, INDIA</span>
+            <h2>About Caleb Samraj D</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <p class="summary-lead">
+            Final-year Electronics and Communication Engineering student with software development
+            internship experience at <strong>Larsen &amp; Toubro (L&amp;T)</strong>, building web applications,
+            AI-powered features, and automated workflows using <strong>Python, SQL, Supabase, and Power Platform</strong>.
+            Completed data analytics training in Python libraries, SQL, and Excel, and builds AI-driven automation bots.
+          </p>
+          <p class="summary-sub">
+            Seeking an entry-level <strong>Software Developer</strong>, <strong>Data Analyst</strong>, or
+            <strong>AI / Automation</strong> role.
+          </p>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <span class="stat-val">L&amp;T '25</span>
+              <span class="stat-lbl">Software Dev Intern</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val">3</span>
+              <span class="stat-lbl">Featured Projects</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val">7.45</span>
+              <span class="stat-lbl">B.E. ECE CGPA / 10</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-val">3</span>
+              <span class="stat-lbl">Certifications</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3: TECHNICAL SKILLS -->
+      <section id="skills" class="chapter">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">02 · ARSENAL</span>
+            <h2>Technical Skills</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <div class="skills-grid">
+            <article class="skill-group">
+              <span class="skill-eyebrow">01 · Core Code</span>
+              <h3>Programming Languages</h3>
+              <div class="chip-list">
+                <span class="chip">Python</span>
+                <span class="chip">C</span>
+                <span class="chip">JavaScript</span>
+                <span class="chip">SQL</span>
+                <span class="chip">HTML5</span>
+                <span class="chip">CSS</span>
+              </div>
+            </article>
+            <article class="skill-group">
+              <span class="skill-eyebrow">02 · Insights</span>
+              <h3>Data Analytics</h3>
+              <div class="chip-list">
+                <span class="chip">Pandas</span>
+                <span class="chip">NumPy</span>
+                <span class="chip">Matplotlib</span>
+                <span class="chip">SQL</span>
+                <span class="chip">Microsoft Excel</span>
+                <span class="chip">Data Cleaning</span>
+                <span class="chip">Data Visualization</span>
+              </div>
+            </article>
+            <article class="skill-group">
+              <span class="skill-eyebrow">03 · Intelligent Workflows</span>
+              <h3>AI &amp; Automation</h3>
+              <div class="chip-list">
+                <span class="chip">AI API Integration</span>
+                <span class="chip">AI Automation Bots</span>
+                <span class="chip">Prompt Engineering</span>
+                <span class="chip">Generative AI</span>
+                <span class="chip">Power Apps</span>
+                <span class="chip">Power Automate</span>
+              </div>
+            </article>
+            <article class="skill-group">
+              <span class="skill-eyebrow">04 · Data &amp; APIs</span>
+              <h3>Database &amp; Backend</h3>
+              <div class="chip-list">
+                <span class="chip">Supabase</span>
+                <span class="chip">SQL</span>
+                <span class="chip">REST APIs</span>
+                <span class="chip">Authentication</span>
+                <span class="chip">CRUD</span>
+              </div>
+            </article>
+            <article class="skill-group">
+              <span class="skill-eyebrow">05 · Hardware</span>
+              <h3>Embedded Systems &amp; IoT</h3>
+              <div class="chip-list">
+                <span class="chip">Arduino</span>
+                <span class="chip">Embedded C</span>
+                <span class="chip">Sensor Interfacing</span>
+                <span class="chip">Verilog/VHDL</span>
+              </div>
+            </article>
+            <article class="skill-group">
+              <span class="skill-eyebrow">06 · Ecosystem</span>
+              <h3>Tools &amp; Networking</h3>
+              <div class="chip-list">
+                <span class="chip">Git</span>
+                <span class="chip">GitHub</span>
+                <span class="chip">Linux</span>
+                <span class="chip">Windows</span>
+                <span class="chip">Networking Fundamentals</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4: EXPERIENCE -->
+      <section id="experience" class="chapter">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">03 · FIELD EXPERIENCE</span>
+            <h2>Internship Experience</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <article class="exp-card">
+            <div class="exp-header">
+              <div>
+                <span class="exp-badge">INTERNSHIP · 2025</span>
+                <h3>Software Developer Intern</h3>
+                <p class="exp-org">Larsen &amp; Toubro (L&amp;T)</p>
+              </div>
+              <span class="exp-year">2025</span>
+            </div>
+            <ul class="bullet-list">
+              <li>Developed web application features with <strong>HTML, CSS, and JavaScript</strong>, backed by <strong>Python</strong> services.</li>
+              <li>Integrated <strong>Supabase</strong> to implement user authentication and CRUD operations on SQL databases.</li>
+              <li>Built <strong>AI-powered application features</strong> in Python using AI APIs to add intelligent functionality.</li>
+              <li>Built business applications in <strong>Microsoft Power Apps</strong> and automated workflows with <strong>Power Automate</strong>, including dashboards, reports, and search/filter features.</li>
+              <li>Debugged and tested application features while collaborating with mentors and team members across the SDLC.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER 5: FEATURED PROJECTS -->
+      <section id="projects" class="chapter">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">04 · FEATURED MISSIONS</span>
+            <h2>Projects</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <div class="work-grid">
+            <article class="work-card">
+              <span class="work-tag">Featured · AI &amp; Full-Stack</span>
+              <h3>AI-Powered IT Incident Management System</h3>
+              <p class="tech-line">Python · Power Apps · SQL · Supabase · JavaScript</p>
+              <ul class="bullet-list compact">
+                <li>Built an end-to-end IT incident tracking system with a dashboard for logging, monitoring, and managing incidents, including authentication, search, and filtering.</li>
+                <li>Automated incident status updates and integrated AI to assist with incident classification and monitoring.</li>
+              </ul>
+            </article>
+
+            <article class="work-card">
+              <span class="work-tag">Mini Project · IoT</span>
+              <h3>IoT-Based Weather Monitoring System</h3>
+              <p class="tech-line">Arduino · Embedded C · Temp &amp; Humidity Sensors · Mobile &amp; Web App</p>
+              <ul class="bullet-list compact">
+                <li>Designed a real-time weather monitoring system using an Arduino with temperature and humidity sensors, programmed in embedded C.</li>
+                <li>Developed a mobile and web companion app displaying live sensor readings through real-time data transmission from the hardware.</li>
+              </ul>
+            </article>
+
+            <article class="work-card">
+              <span class="work-tag">Final Year Project · VLSI</span>
+              <h3>LFSR-Based Pseudo-Random Sequence Generator</h3>
+              <p class="tech-line">Verilog/VHDL · Digital Logic Design · FPGA/Simulation Tools</p>
+              <ul class="bullet-list compact">
+                <li>Designed and simulated a Linear Feedback Shift Register to generate pseudo-random binary sequences, verified through simulation.</li>
+                <li>Analyzed feedback polynomial selection to optimize sequence periodicity.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 6: EDUCATION & CERTIFICATIONS -->
+      <section id="education" class="chapter">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">05 · CREDENTIALS</span>
+            <h2>Education &amp; Certifications</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <div class="edu-split">
+            <div>
+              <h3 class="section-subhead">Education</h3>
+              <div class="edu-list">
+                <article class="edu-card">
+                  <span class="edu-meta">Expected Graduation: 2026 · CGPA: 7.45 / 10</span>
+                  <h4>Bachelor of Engineering (B.E.), Electronics &amp; Communication Engineering</h4>
+                  <p>Saveetha Engineering College, Tamil Nadu</p>
+                </article>
+                <article class="edu-card">
+                  <span class="edu-meta">2022 · 80%</span>
+                  <h4>Higher Secondary (HSC), Computer Science</h4>
+                  <p>Bharathidhasanar Matriculation Hr. Sec. School</p>
+                </article>
+                <article class="edu-card">
+                  <span class="edu-meta">2021 · 98%</span>
+                  <h4>Secondary School (SSLC)</h4>
+                  <p>Bharathidhasanar Matriculation Hr. Sec. School</p>
+                </article>
+              </div>
+            </div>
+            <div>
+              <h3 class="section-subhead">Certifications</h3>
+              <div class="cert-list">
+                <article class="cert-card">
+                  <span class="cert-dot"></span>
+                  <div>
+                    <h4>NPTEL Certification</h4>
+                    <p>Internet of Things (IoT)</p>
+                  </div>
+                </article>
+                <article class="cert-card">
+                  <span class="cert-dot"></span>
+                  <div>
+                    <h4>NPTEL Certification</h4>
+                    <p>Cloud Computing</p>
+                  </div>
+                </article>
+                <article class="cert-card">
+                  <span class="cert-dot gold"></span>
+                  <div>
+                    <h4>Data Analytics with Data Science</h4>
+                    <p>TechVedhu Academy (in progress; Python, SQL, Excel modules completed)</p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7: CONTACT -->
+      <section id="contact" class="chapter chapter-contact">
+        <div class="chapter-inner reveal">
+          <div class="chapter-head">
+            <span class="chapter-eyebrow">06 · CONNECT</span>
+            <h2>Get in Touch</h2>
+            <div class="chapter-rule"></div>
+          </div>
+
+          <p class="contact-lead">
+            Software Developer | Python &amp; AI-Integrated Applications | Data Analytics &amp; Automation — based in <strong>Chennai, India</strong>.
+          </p>
+
+          <div class="contact-links">
+            <a class="contact-row" href="mailto:calebsamraj0@gmail.com">
+              <span>Email</span>
+              <strong>calebsamraj0@gmail.com</strong>
+            </a>
+            <a class="contact-row" href="tel:+916380193738">
+              <span>Phone</span>
+              <strong>+91 63801 93738</strong>
+            </a>
+            <a class="contact-row" href="https://github.com/CalebSamraj14" target="_blank" rel="noreferrer">
+              <span>GitHub</span>
+              <strong>github.com/CalebSamraj14 ↗</strong>
+            </a>
+            <a class="contact-row" href="https://www.linkedin.com/in/caleb-samraj-d" target="_blank" rel="noreferrer">
+              <span>LinkedIn</span>
+              <strong>linkedin.com/in/caleb-samraj-d ↗</strong>
+            </a>
+          </div>
+
+          <div class="copy-bar">
+            <button id="copy-email-btn" type="button" class="btn-secondary">Copy Email Address</button>
+            <button id="back-top-btn" type="button" class="btn-primary">Back to Top ↑</button>
+            <span id="copy-status" role="status"></span>
+          </div>
+
+          <footer class="site-footer">
+            © 2026 Caleb Samraj D · Built with Vite, JavaScript &amp; Three.js · Chennai, India
+          </footer>
+        </div>
+      </section>
+    </main>
 
     <script type="module" src="/src/main.js"></script>
   </body>

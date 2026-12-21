@@ -34,8 +34,8 @@ const loaderEl = document.getElementById('loader');
 const loaderFill = document.getElementById('loader-fill');
 const skipBtn = document.getElementById('skip-btn');
 const topNav = document.getElementById('top-nav');
-const dossierModal = document.getElementById('dossier-modal');
-const dossierTitle = document.getElementById('dossier-title');
+const scrollWorld = document.getElementById('scroll-world');
+const scrollCue = document.getElementById('scroll-cue');
 const heroUi = document.getElementById('hero-ui');
 const replayHint = document.getElementById('replay-hint');
 const barTop = document.getElementById('bar-top');
@@ -363,12 +363,13 @@ function buildMainStage(assets) {
     sidePanels.push(mat);
   });
 
-  // 5) Red stage backdrop plane with subtle radial studio glow (transitions black -> #D4121A)
+  // 5) Heroic cinematic red backdrop with diagonal volumetric light shafts & drifting embers
   const backdropMat = new THREE.ShaderMaterial({
     uniforms: {
       uRedMix: { value: 0.0 },
+      uTime: { value: 0.0 },
       uCenterColor: { value: new THREE.Color('#D4121A') },
-      uEdgeColor: { value: new THREE.Color('#6b0509') },
+      uEdgeColor: { value: new THREE.Color('#380205') },
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -381,11 +382,31 @@ function buildMainStage(assets) {
       precision highp float;
       varying vec2 vUv;
       uniform float uRedMix;
+      uniform float uTime;
       uniform vec3 uCenterColor;
       uniform vec3 uEdgeColor;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
       void main() {
-        float d = length((vUv - 0.5) * vec2(1.4, 1.6));
-        vec3 redGrad = mix(uCenterColor * 1.12, uEdgeColor, smoothstep(0.05, 0.92, d));
+        float d = length((vUv - vec2(0.52, 0.50)) * vec2(1.45, 1.55));
+        vec3 redGrad = mix(uCenterColor * 1.15, uEdgeColor, smoothstep(0.04, 0.94, d));
+
+        // Subtle sweeping volumetric blockbuster light shafts
+        float diag1 = pow(max(0.0, sin((vUv.x * 3.8 + vUv.y * 2.2) - uTime * 0.14)), 8.0);
+        float diag2 = pow(max(0.0, sin((vUv.x * 2.1 - vUv.y * 3.1) + uTime * 0.10)), 10.0);
+        redGrad += vec3(1.0, 0.42, 0.24) * (diag1 * 0.09 + diag2 * 0.06);
+
+        // Faint drifting golden cinema dust / embers
+        vec2 grid = vUv * vec2(38.0, 22.0) + vec2(uTime * 0.15, -uTime * 0.28);
+        vec2 id = floor(grid);
+        vec2 f = fract(grid) - 0.5;
+        float rnd = hash(id);
+        float ember = smoothstep(0.10, 0.0, length(f)) * step(0.955, rnd);
+        redGrad += vec3(1.0, 0.78, 0.36) * ember * 0.55;
+
         vec3 col = mix(vec3(0.01, 0.01, 0.012), redGrad, uRedMix);
         gl_FragColor = vec4(col, 1.0);
       }
@@ -572,8 +593,11 @@ function setLetterbox(openAmount) {
 function jumpToFinishedState() {
   masterTime = T_WALK_END + 0.5;
   introFinished = true;
+  document.body.classList.remove('intro-active');
+  scrollWorld.classList.remove('locked');
   skipBtn.classList.add('hidden');
   topNav.classList.add('visible');
+  scrollCue.classList.add('visible');
   heroUi.classList.add('visible');
   heroUi.setAttribute('aria-hidden', 'false');
   replayHint.classList.add('visible');
@@ -594,9 +618,12 @@ function replayIntro() {
   }
   masterTime = 0;
   introFinished = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.body.classList.add('intro-active');
+  scrollWorld.classList.add('locked');
   skipBtn.classList.remove('hidden');
   topNav.classList.remove('visible');
-  dossierModal.hidden = true;
+  scrollCue.classList.remove('visible');
   heroUi.classList.remove('visible');
   heroUi.setAttribute('aria-hidden', 'true');
   replayHint.classList.remove('visible');
@@ -620,47 +647,24 @@ window.addEventListener('keydown', (e) => {
       const u = Math.max(0, Math.min(1, (masterTime - T_MONITOR_END) / (T_FLIGHT_END - T_MONITOR_END)));
       drawSpeedProfile(stage.flightPosCurve, u);
     }
-  } else if (e.key === 'Escape') {
-    dossierModal.hidden = true;
   }
 });
 
-const TAB_TITLES = {
-  overview: 'About Caleb',
-  skills: 'Technical Skills',
-  experience: 'Internship Experience',
-  projects: 'Featured Projects',
-  education: 'Education & Certifications',
-  contact: 'Get in Touch',
-};
+// Scroll reveal observer for each full-screen chapter
+const revealObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+      }
+    });
+  },
+  { threshold: 0.16 }
+);
+document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
-function openDossier(tabName = 'projects') {
-  dossierModal.hidden = false;
-  dossierTitle.textContent = TAB_TITLES[tabName] || 'Portfolio Dossier';
-  dossierModal.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === tabName);
-  });
-  dossierModal.querySelectorAll('.tab-panel').forEach((panel) => {
-    panel.classList.toggle('active', panel.dataset.panel === tabName);
-  });
-}
-
-document.getElementById('btn-work').addEventListener('click', () => openDossier('projects'));
-document.getElementById('btn-contact').addEventListener('click', () => openDossier('contact'));
-
-document.querySelectorAll('[data-open-tab]').forEach((btn) => {
-  btn.addEventListener('click', () => openDossier(btn.dataset.openTab));
-});
-
-dossierModal.querySelectorAll('.tab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => openDossier(btn.dataset.tab));
-});
-
-document.querySelectorAll('.modal-close, .modal-backdrop').forEach((el) => {
-  el.addEventListener('click', (e) => {
-    const modal = e.target.closest('.modal');
-    if (modal) modal.hidden = true;
-  });
+document.getElementById('back-top-btn').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 const copyEmailBtn = document.getElementById('copy-email-btn');
@@ -739,6 +743,7 @@ function updateStage(t, clockT) {
   const bgNow = COLOR_BLACK.clone().lerp(COLOR_RED, redMix);
   stage.scene.background = bgNow;
   stage.backdropMat.uniforms.uRedMix.value = redMix;
+  stage.backdropMat.uniforms.uTime.value = clockT;
 
   // Hide corridor floor & back box neatly once the CALEB plate lifts away to become the logo
   const liftStart = T_HOLD_END + 1.05;
@@ -828,8 +833,11 @@ function updateStage(t, clockT) {
   // Fade in tagline & two buttons once Caleb stops on the right
   if (t >= T_WALK_END - 0.35 && !introFinished) {
     introFinished = true;
+    document.body.classList.remove('intro-active');
+    scrollWorld.classList.remove('locked');
     skipBtn.classList.add('hidden');
     topNav.classList.add('visible');
+    scrollCue.classList.add('visible');
     heroUi.classList.add('visible');
     heroUi.setAttribute('aria-hidden', 'false');
     replayHint.classList.add('visible');
@@ -979,6 +987,7 @@ async function init() {
       jumpToFinishedState();
     } else {
       masterTime = 0;
+      document.body.classList.add('intro-active');
       setLetterbox(0);
     }
 
