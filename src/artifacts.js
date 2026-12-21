@@ -119,12 +119,12 @@ export function createScrollArtifacts() {
         return;
       }
       g.visible = true;
-      // Sharp heroic pop-in & vanish curve
-      const life = Math.max(0, 1 - dist / 0.92);
+      // Sharp heroic pop-in & vanish curve (bold & vividly visible!)
+      const life = Math.max(0, 1 - dist / 0.95);
       const pop = life * life * (3 - 2 * life);
-      const springScale = 0.25 + pop * 0.92;
+      const springScale = 0.42 + pop * 1.15;
       g.scale.setScalar(springScale);
-      setGroupOpacity(g, pop * 0.56);
+      setGroupOpacity(g, pop * 0.92);
 
       // Unique continuous cinematic rotation
       g.rotation.y = clockT * (0.45 + idx * 0.08) + (scrollIndex - targetIdx) * 1.4;

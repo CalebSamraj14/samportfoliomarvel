@@ -205,16 +205,16 @@ body.intro-active {
   padding: 110px 6.5vw 96px;
 }
 
-/* Subtle dark heroic obsidian tint fades in as you scroll below the hero */
+/* Lighter translucent glass so the 3D heroic energy emblems shine vividly behind each chapter */
 .chapter:not(.chapter-hero) {
   background: linear-gradient(
     180deg,
-    rgba(10, 4, 6, 0.72) 0%,
-    rgba(14, 5, 8, 0.88) 32%,
-    rgba(10, 3, 5, 0.92) 100%
+    rgba(10, 4, 6, 0.34) 0%,
+    rgba(14, 5, 8, 0.48) 50%,
+    rgba(10, 3, 5, 0.56) 100%
   );
-  border-top: 1px solid rgba(255, 190, 79, 0.12);
-  backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 190, 79, 0.16);
+  backdrop-filter: blur(3px);
 }
 
 .chapter-hero {
